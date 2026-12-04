@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
 # SPDX-FileCopyrightText: 2025 Jose Rodriguez
+# SPDX-FileCopyrightText: 2026 James Harton
 # SPDX-FileCopyrightText: 2026 Marc Lainez
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -191,5 +192,17 @@ defmodule QMI.WirelessData do
   @spec get_lte_attach_pdn_list(QMI.name()) :: {:ok, [non_neg_integer()]} | {:error, term()}
   def get_lte_attach_pdn_list(qmi) do
     Codec.WirelessData.get_lte_attach_pdn_list() |> QMI.call(qmi)
+  end
+
+  @doc """
+  Bind the wireless data client to a data port on the modem
+
+  Integrated modems with several data channels need this before
+  `start_network_interface/2`, e.g. `{:a2_mux_rmnet, 0}` for the `bam-dmux`
+  driver's `wwan0`.
+  """
+  @spec bind_data_port(QMI.name(), Codec.WirelessData.data_port()) :: :ok | {:error, term()}
+  def bind_data_port(qmi, data_port) do
+    Codec.WirelessData.bind_data_port(data_port) |> QMI.call(qmi)
   end
 end

@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2023 Frank Hunleth
 # SPDX-FileCopyrightText: 2023 Liv Cella
 # SPDX-FileCopyrightText: 2025 Jose Rodriguez
+# SPDX-FileCopyrightText: 2026 James Harton
 # SPDX-FileCopyrightText: 2026 Marc Lainez
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -22,6 +23,8 @@ defmodule QMI.Codec.WirelessData do
   @get_current_settings 0x002D
   @get_default_profile_number 0x0049
   @get_lte_attach_pdn_list 0x0094
+  @bind_data_port 0x0089
+  @sio_port_a2_mux_rmnet0 0x0E04
 
   # When a stat is configured to be reported but no data has been recorded
   # before the indication is sent, the value is `0xFFFFFFFF` which is treated as
@@ -1239,6 +1242,33 @@ defmodule QMI.Codec.WirelessData do
   end
 
   defp parse_get_lte_attach_pdn_list_resp(_), do: {:error, :unexpected_response}
+
+  @typedoc """
+  A data port on the modem side
+
+  * `{:a2_mux_rmnet, n}` - channel `n` (0-7) of the A2/BAM DMUX, the data path
+    of Qualcomm SoCs with an integrated modem (the `bam-dmux` driver's `wwanN`)
+  """
+  @type data_port() :: {:a2_mux_rmnet, 0..7}
+
+  @doc """
+  Bind this wireless data client to a data port
+
+  Integrated modems with several data channels need the client bound to the
+  channel the host uses before starting a network interface.
+  """
+  @spec bind_data_port(data_port()) :: QMI.request()
+  def bind_data_port({:a2_mux_rmnet, channel}) when channel in 0..7 do
+    sio_port = @sio_port_a2_mux_rmnet0 + channel
+
+    %{
+      service_id: 0x01,
+      payload:
+        <<@bind_data_port::little-16, 0x05::little-16, 0x01, 0x02::little-16,
+          sio_port::little-16>>,
+      decode: fn _ -> :ok end
+    }
+  end
 
   defp find_tlv(<<type, len::little-16, value::binary-size(len), _::binary>>, type), do: value
 

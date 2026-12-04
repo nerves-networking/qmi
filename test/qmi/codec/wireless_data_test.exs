@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
 # SPDX-FileCopyrightText: 2025 Jose Rodriguez
+# SPDX-FileCopyrightText: 2026 James Harton
 # SPDX-FileCopyrightText: 2026 Marc Lainez
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -523,6 +524,13 @@ defmodule QMI.Codec.WirelessDataTest do
       assert {:ok, []} ==
                request.decode.(<<0x94::little-16, byte_size(tlvs)::little-16, tlvs::binary>>)
     end
+  end
+
+  test "bind data port encodes the A2 MUX RMNET SIO port" do
+    request = WirelessData.bind_data_port({:a2_mux_rmnet, 1})
+
+    assert <<0x89::little-16, 5::little-16, 0x01, 2::little-16, 0x0E05::little-16>> ==
+             :erlang.iolist_to_binary(request.payload)
   end
 
   test "start network interface encodes the IP family" do
