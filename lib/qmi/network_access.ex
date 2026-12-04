@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -48,6 +49,18 @@ defmodule QMI.NetworkAccess do
           {:ok, Codec.NetworkAccess.home_network_report()} | {:error, atom()}
   def get_home_network(qmi) do
     Codec.NetworkAccess.get_home_network()
+    |> QMI.call(qmi)
+  end
+
+  @doc """
+  Get the current serving system
+
+  The result has the same form as the serving system indication.
+  """
+  @spec get_serving_system(QMI.name()) ::
+          {:ok, Codec.NetworkAccess.serving_system_indication()} | {:error, atom()}
+  def get_serving_system(qmi) do
+    Codec.NetworkAccess.get_serving_system()
     |> QMI.call(qmi)
   end
 

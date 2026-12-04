@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
 # SPDX-FileCopyrightText: 2023 Liv Cella
 # SPDX-FileCopyrightText: 2024 Connor Rigby
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -17,6 +18,7 @@ defmodule QMI.Codec.NetworkAccess do
 
   # messages
   @get_signal_strength 0x0020
+  @get_serving_system 0x0024
   @get_home_network 0x0025
   @get_rf_band_info 0x0031
   @set_system_selection_preference 0x0033
@@ -1155,6 +1157,37 @@ defmodule QMI.Codec.NetworkAccess do
          <<@set_system_selection_preference::little-16, _rest::binary>>
        ) do
     :ok
+  end
+
+  @doc """
+  Make the request for getting the serving system
+
+  The response carries the same information as the serving system indication,
+  so it is returned in the same form. Use it for the current state when the
+  last indication may have been missed.
+  """
+  @spec get_serving_system() :: QMI.request()
+  def get_serving_system() do
+    %{
+      service_id: @network_access_service_id,
+      payload: <<@get_serving_system::little-16, 0x00, 0x00>>,
+      decode: &parse_get_serving_system_resp/1
+    }
+  end
+
+  defp parse_get_serving_system_resp(
+         <<@get_serving_system::little-16, size::little-16, tlvs::binary-size(size)>>
+       ) do
+    result =
+      :serving_system_indication
+      |> init_indication()
+      |> parse_serving_system_indication(tlvs)
+
+    {:ok, result}
+  end
+
+  defp parse_get_serving_system_resp(_other) do
+    {:error, :unexpected_response}
   end
 
   @doc """

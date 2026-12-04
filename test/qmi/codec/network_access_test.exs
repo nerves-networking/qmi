@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
 # SPDX-FileCopyrightText: 2024 Connor Rigby
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -76,6 +77,26 @@ defmodule QMI.Codec.NetworkAccessTest do
                 network_datetime: ~N[2021-08-31 22:38:05],
                 roaming: false
               }}
+  end
+
+  test "get serving system decodes like the indication" do
+    request = NetworkAccess.get_serving_system()
+
+    assert IO.iodata_to_binary(request.payload) == <<0x24, 0, 0, 0>>
+    assert request.service_id == 0x03
+
+    tlvs = <<0x02, 4::little-16, 0::32, 0x01, 6::little-16, 1, 2, 1, 2, 1, 8>>
+
+    assert {:ok,
+            %{
+              name: :serving_system_indication,
+              serving_system_registration_state: :registered,
+              serving_system_cs_attach_state: :detached,
+              serving_system_ps_attach_state: :attached,
+              serving_system_selected_network: :network_3gpp,
+              serving_system_radio_interfaces: [:lte]
+            }} =
+             request.decode.(<<0x24::little-16, byte_size(tlvs)::little-16, tlvs::binary>>)
   end
 
   test "get RF band information" do
