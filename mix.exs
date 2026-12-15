@@ -2,7 +2,7 @@ defmodule QMI.MixProject do
   use Mix.Project
 
   @app :qmi
-  @version "0.10.4"
+  @version "0.10.5"
   @source_url "https://github.com/nerves-networking/#{@app}"
 
   def project do
