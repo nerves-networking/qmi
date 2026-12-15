@@ -8,6 +8,11 @@
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.10.5] - 2026-12-15
+
+* Add `QMI.NetworkAccess.get_serving_system/1` and
+  `QMI.WirelessData.bind_data_port/2` (@jimsynz)
+
 ## [v0.10.4] - 2026-11-04
 
 * Add `QMI.WirelessDataAdmin` for getting and setting modem data formats
